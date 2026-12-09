@@ -1,0 +1,4 @@
+interface:
+  display_name: "Good Engineering"
+  short_description: "Initialize, validate, and maintain deterministic engineering standards"
+  default_prompt: "Use $good-engineering to detect this repository's engineering posture, set up missing deterministic guardrails, or run a maintenance sweep."
