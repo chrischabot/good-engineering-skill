@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import subprocess
 import sys
@@ -5,26 +7,25 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SCANNER = ROOT / "skill" / "scripts" / "scanner.py"
 
 
 def run_scanner(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCANNER), *args],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         text=True,
         check=False,
     )
 
 
 def git_init(repo: Path) -> None:
-    subprocess.run(["git", "init", "-b", "main"], cwd=repo, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    subprocess.run(["git", "init", "-b", "main"], cwd=repo, check=True, capture_output=True)
     subprocess.run(["git", "config", "user.email", "test@example.test"], cwd=repo, check=True)
     subprocess.run(["git", "config", "user.name", "Test User"], cwd=repo, check=True)
     subprocess.run(["git", "add", "."], cwd=repo, check=True)
-    subprocess.run(["git", "commit", "-m", "initial"], cwd=repo, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    subprocess.run(["git", "commit", "-m", "initial"], cwd=repo, check=True, capture_output=True)
 
 
 class TestScanner(unittest.TestCase):
@@ -94,10 +95,7 @@ class TestScanner(unittest.TestCase):
             (repo / "src").mkdir()
             target = repo / "src" / "app.py"
             target.write_text(
-                "# comment one\n"
-                "# TODO: fix later\n"
-                "def greet(x: Any) -> Any:  # type: ignore\n"
-                "    return x\n",
+                "# comment one\n# TODO: fix later\ndef greet(x: Any) -> Any:  # type: ignore\n    return x\n",
                 encoding="utf-8",
             )
             git_init(repo)
@@ -159,7 +157,9 @@ class TestScanner(unittest.TestCase):
             self.assertEqual(saved["baselines"]["todo_count"], 0)
             self.assertEqual(saved["controls"]["formal.model-checking"]["status"], "na")
 
-            history_lines = (repo / ".good-engineering" / "history.jsonl").read_text(encoding="utf-8").strip().splitlines()
+            history_lines = (
+                (repo / ".good-engineering" / "history.jsonl").read_text(encoding="utf-8").strip().splitlines()
+            )
             self.assertEqual(len(history_lines), 2)
 
     def test_check_state_catches_missing_path_evidence(self) -> None:
@@ -195,7 +195,9 @@ class TestScanner(unittest.TestCase):
             (repo / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "stable"\n', encoding="utf-8")
             (repo / "deny.toml").write_text("[licenses]\n", encoding="utf-8")
             (repo / "crates" / "core" / "src").mkdir(parents=True)
-            (repo / "crates" / "core" / "src" / "lib.rs").write_text("pub fn add(a: i32, b: i32) -> i32 { a + b }\n", encoding="utf-8")
+            (repo / "crates" / "core" / "src" / "lib.rs").write_text(
+                "pub fn add(a: i32, b: i32) -> i32 { a + b }\n", encoding="utf-8"
+            )
             (repo / "specs" / "tla").mkdir(parents=True)
             (repo / "specs" / "tla" / "Protocol.tla").write_text("---- MODULE Protocol ----\n====\n", encoding="utf-8")
 

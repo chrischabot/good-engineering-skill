@@ -1,0 +1,261 @@
+{
+  "baselines": {
+    "agent_prose_total_lines": 18,
+    "comment_lines": 6,
+    "oversized_module_count": 0,
+    "todo_count": 0,
+    "type_escape_total": 0,
+    "unsolicited_root_markdown_count": 0
+  },
+  "controls": {
+    "formal.model-checking": {
+      "evidence": "",
+      "pillar": "formal_methods",
+      "reason": "No concurrency, distributed protocol or long-lived state machine; each run is a single-threaded batch job",
+      "status": "na",
+      "title": "Model checking (TLA+, Quint, Alloy)"
+    },
+    "formal.proofs-smt": {
+      "evidence": "",
+      "pillar": "formal_methods",
+      "reason": "No kernel whose correctness needs proof over all inputs; the ratchet invariant is covered by property tests",
+      "status": "na",
+      "title": "Proof assistants, code verifiers, or SMT solvers"
+    },
+    "formal.statecharts": {
+      "evidence": "",
+      "pillar": "formal_methods",
+      "reason": "No user-facing states; each subcommand is one request and one response",
+      "status": "na",
+      "title": "User-facing statechart visualizations"
+    },
+    "judgment.minimal-prose": {
+      "evidence": "18 lines of agent prose",
+      "pillar": "agent_judgment",
+      "reason": "",
+      "status": "active",
+      "title": "Concise, non-duplicative agent instructions"
+    },
+    "judgment.promotion-loop": {
+      "evidence": "Custom lint rules integrated with CI",
+      "pillar": "agent_judgment",
+      "reason": "",
+      "status": "active",
+      "title": "Process for promoting recurring issues into checks"
+    },
+    "loop.ci-gates": {
+      "evidence": "1 CI workflow file(s)",
+      "pillar": "feedback_loop",
+      "reason": "",
+      "status": "active",
+      "title": "CI required checks mirroring local gate"
+    },
+    "loop.evals": {
+      "evidence": "",
+      "pillar": "feedback_loop",
+      "reason": "SKILL.md and the references steer agents and nothing yet measures whether they do. Unlock: an eval suite that runs init and audit on fixture repositories and grades the resulting state.json",
+      "status": "deferred",
+      "title": "Evals for prompts, skills, rules, or AI features"
+    },
+    "loop.fast-incremental": {
+      "evidence": "Affected/incremental or anti-flake test tooling detected",
+      "pillar": "feedback_loop",
+      "reason": "",
+      "status": "active",
+      "title": "Fast incremental / affected test loop & flake checks"
+    },
+    "loop.hermetic-env": {
+      "evidence": "Pinned toolchain and lockfile detected",
+      "pillar": "feedback_loop",
+      "reason": "",
+      "status": "active",
+      "title": "Pinned toolchain, lockfiles, and reproducible environment"
+    },
+    "loop.unified-gate": {
+      "evidence": "Unified local verification command detected",
+      "pillar": "feedback_loop",
+      "reason": "",
+      "status": "active",
+      "title": "Single local verification gate command"
+    },
+    "runtime.assertions": {
+      "evidence": "path:skill/scripts/goodeng/state.py",
+      "manual_override": true,
+      "pillar": "runtime",
+      "reason": "validate_state checks the state file on every check-state run; untrusted JSON goes through parse_json_object, which property tests show never raises",
+      "status": "active",
+      "title": "Runtime boundary schemas & invariant assertions"
+    },
+    "runtime.driver-cli": {
+      "evidence": "",
+      "pillar": "runtime",
+      "reason": "The product is itself a CLI: integration tests drive it as a subprocess and the goldens hold its captured output",
+      "status": "na",
+      "title": "Reusable app driver CLI & verification artifacts"
+    },
+    "runtime.feature-map": {
+      "evidence": "Feature map detected",
+      "pillar": "runtime",
+      "reason": "",
+      "status": "active",
+      "title": "User-facing feature map"
+    },
+    "runtime.observability-release": {
+      "evidence": "",
+      "pillar": "runtime",
+      "reason": "Distributed as source through git; there is no deployed service to observe or release in stages",
+      "status": "na",
+      "title": "Observability, feature flags, or canary/release safety"
+    },
+    "runtime.simulation-replay": {
+      "evidence": "",
+      "pillar": "runtime",
+      "reason": "No network, clock or concurrency to simulate; tests build fixture repositories on disk",
+      "status": "na",
+      "title": "Deterministic simulation testing or record/replay"
+    },
+    "shape.codemods": {
+      "evidence": "",
+      "pillar": "codebase_shape",
+      "reason": "One package of about 1,500 lines; a migration is one hand-made commit, so a codemod would cost more than it saves",
+      "status": "na",
+      "title": "AST-based codemods for migrations"
+    },
+    "shape.comment-policy": {
+      "evidence": "Low comment ratio and clean root markdown",
+      "pillar": "codebase_shape",
+      "reason": "",
+      "status": "active",
+      "title": "Comment & unsolicited-markdown discipline"
+    },
+    "shape.module-boundaries": {
+      "evidence": "path:skill/scripts/goodeng",
+      "manual_override": true,
+      "pillar": "codebase_shape",
+      "reason": "Seven layers inside one package, enforced by the import-linter contract in pyproject.toml",
+      "status": "active",
+      "title": "Explicit directory & module boundary layout"
+    },
+    "shape.module-size": {
+      "evidence": "No source modules exceed 800 lines",
+      "pillar": "codebase_shape",
+      "reason": "",
+      "status": "active",
+      "title": "Module size discipline / ratchet"
+    },
+    "shape.strict-types": {
+      "evidence": "Compiler/type strictness detected",
+      "pillar": "codebase_shape",
+      "reason": "",
+      "status": "active",
+      "title": "Strict typing / illegal states unrepresentable"
+    },
+    "static.dead-code": {
+      "evidence": "Dead-code detection detected",
+      "pillar": "static_analysis",
+      "reason": "",
+      "status": "active",
+      "title": "Dead code & unused-export detection"
+    },
+    "static.formatter": {
+      "evidence": "Formatter detected",
+      "pillar": "static_analysis",
+      "reason": "",
+      "status": "active",
+      "title": "Deterministic automated formatter"
+    },
+    "static.import-boundaries": {
+      "evidence": "Import/dependency boundary enforcement detected",
+      "pillar": "static_analysis",
+      "reason": "",
+      "status": "active",
+      "title": "Enforced import-boundary / dependency graph"
+    },
+    "static.linter": {
+      "evidence": "Linter detected (with custom rules)",
+      "pillar": "static_analysis",
+      "reason": "",
+      "status": "active",
+      "title": "Linter & custom rules with remediation messages"
+    },
+    "static.security-guards": {
+      "evidence": "Security/secret/license guard detected",
+      "pillar": "static_analysis",
+      "reason": "",
+      "status": "active",
+      "title": "Secret scanning, SAST, or license/supply-chain checks"
+    },
+    "static.typecheck": {
+      "evidence": "Type checking detected",
+      "pillar": "static_analysis",
+      "reason": "",
+      "status": "active",
+      "title": "Automated strict type checking"
+    },
+    "test.benchmarks": {
+      "evidence": "",
+      "pillar": "testing",
+      "reason": "A scan of a 2,700-file repository takes under 3 seconds and nothing depends on its latency",
+      "status": "na",
+      "title": "Automated performance / benchmark regression checks"
+    },
+    "test.contracts-model": {
+      "evidence": "Contract/model/differential tests detected",
+      "pillar": "testing",
+      "reason": "",
+      "status": "active",
+      "title": "Contract, model-based, or differential tests"
+    },
+    "test.integration-e2e": {
+      "evidence": "5 integration/e2e test file(s)",
+      "pillar": "testing",
+      "reason": "",
+      "status": "active",
+      "title": "Behavior-first integration & end-to-end tests"
+    },
+    "test.mutation": {
+      "evidence": "",
+      "pillar": "testing",
+      "reason": "The integration tests run the scanner as a subprocess, which mutation tools cannot attribute to mutants. Unlock: once the detectors have in-process unit tests, run mutmut on goodeng/ and record the score",
+      "status": "deferred",
+      "title": "Mutation testing on core logic"
+    },
+    "test.property-fuzz": {
+      "evidence": "Property-based testing or fuzzing detected",
+      "pillar": "testing",
+      "reason": "",
+      "status": "active",
+      "title": "Property-based testing or fuzzing"
+    },
+    "test.snapshots": {
+      "evidence": "2 snapshot/golden file(s)",
+      "pillar": "testing",
+      "reason": "",
+      "status": "active",
+      "title": "Snapshot / expect / golden tests"
+    }
+  },
+  "initialized_at": "2026-12-10T07:38:00Z",
+  "last_commit": "e1bad4ec4974b7727795b413f0cd6c73571c6bf8",
+  "schema_version": 1,
+  "stack": {
+    "ci_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "integration_e2e_file_count": 5,
+    "languages": {
+      "python": 28
+    },
+    "monorepo_tools": [],
+    "package_managers": [
+      "uv",
+      "python"
+    ],
+    "snapshot_file_count": 2,
+    "surfaces": [
+      "library"
+    ],
+    "test_file_count": 13
+  },
+  "updated_at": "2026-12-10T07:38:11Z"
+}

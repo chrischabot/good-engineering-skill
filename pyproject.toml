@@ -1,0 +1,67 @@
+[project]
+name = "good-engineering-skill"
+version = "0.2.0"
+description = "Agent skill that detects, installs and maintains deterministic engineering guardrails."
+requires-python = ">=3.8"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.100",
+    "import-linter>=2.0",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-randomly>=3.15",
+    "ruff>=0.8",
+    "vulture>=2.13",
+]
+
+[tool.uv]
+package = false
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+mypy_path = "skill/scripts"
+files = ["skill/scripts", "scripts", "tests"]
+explicit_package_bases = true
+exclude = ["tests/lint/fixtures/"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+extend-exclude = ["skill/templates/ratchet-check.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "RUF"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.isort]
+known-first-party = ["goodeng"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["skill/scripts", "."]
+addopts = "-q"
+
+[tool.importlinter]
+root_package = "goodeng"
+
+[[tool.importlinter.contracts]]
+name = "Scanner layers: CLI on top, static catalog at the bottom"
+type = "layers"
+layers = [
+    "goodeng.cli",
+    "goodeng.state | goodeng.render",
+    "goodeng.detect",
+    "goodeng.controls",
+    "goodeng.stack | goodeng.hygiene",
+    "goodeng.fsutil",
+    "goodeng.catalog",
+]
+
+[tool.vulture]
+paths = ["skill/scripts", "scripts", "tests"]
+min_confidence = 60

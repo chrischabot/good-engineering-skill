@@ -36,6 +36,10 @@ python3 <skill-dir>/scripts/scanner.py set-control <repo> --id <id> --status <st
 python3 <skill-dir>/scripts/scanner.py update-state <repo> --summary "<summary>"
 ```
 
+When `.good-engineering/state.json` exists, `detect` merges the statuses recorded
+there (verified controls, and `deferred` or `na` controls with their reasons). Pass
+`--raw` to see detection alone, for example before re-running `init`.
+
 Reference guides (read on demand for the task at hand):
 
 - `references/principles.md` — Determinism Ladder, ratchets, inner-loop prerequisites, promotion loop

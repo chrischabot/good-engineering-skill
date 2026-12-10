@@ -180,47 +180,46 @@ python3 ~/Projects/good-engineering-skill/skill/scripts/scanner.py diff-state . 
 python3 ~/Projects/good-engineering-skill/skill/scripts/scanner.py check-state .
 ```
 
-`diff-state --strict` exits non-zero whenever any tracked baseline regresses or an active control disappears, making it easy to wire directly into CI.
+`diff-state --strict` exits non-zero whenever any tracked baseline regresses or an active control disappears, making it easy to wire directly into CI. Once a repository has `.good-engineering/state.json`, `detect` shows detection merged with the statuses recorded there, so a control marked `na` with a reason no longer reads as missing; `--raw` shows detection alone.
 
 ## What It Depends On, and Its Limits
 
-- **Zero external dependencies for the skill itself.** `skill/scripts/scanner.py` requires only Python 3.8+ standard library. Everything installed inside a target repository uses that repository's own language ecosystem.
+- **Zero external dependencies for the skill itself.** `skill/scripts/scanner.py` requires only the Python 3.8+ standard library, and CI runs its integration tests on a bare Python 3.8 to keep that true. Everything installed inside a target repository uses that repository's own language ecosystem.
 - **Static heuristics vs semantic proof.** `scanner.py` gives fast, deterministic baseline counts and tool detection across languages using static inspection; the agent still reads project configs, runs native tools, and fault-tests each guardrail before marking it `active`.
 - **No magic silver bullets.** Setting up strict rules without pruning legacy anti-patterns or running tests in CI will not improve quality by itself. Outer-loop automation (scheduled fix bots, auto-merge) is intentionally gated behind a verified inner loop.
 - **No silent mutations.** The skill does not commit, push, publish, or overwrite unrelated code unless asked, and it refuses to silently raise shrink-only baselines in `update-state`.
 
 ## Development
 
+This repository runs the skill on itself. `.good-engineering/state.json` records every control and its evidence or reason, and [`.good-engineering/REPORT.md`](.good-engineering/REPORT.md) lists the guardrails installed here, the command for each, and the deliberate fault each one was shown to catch. Run `python3 skill/scripts/scanner.py detect .` to see the current posture.
+
 ```text
 good-engineering-skill/
-  README.md
-  LICENSE
-  skill/
-    SKILL.md                                   main agent playbook and mode router
+  skill/                                       what users install
+    SKILL.md                                   agent playbook and mode router
     agents/openai.yaml                         Codex / host UI metadata
-    scripts/scanner.py                         deterministic detector, drift checker & state manager
-    references/
-      principles.md                            Determinism Ladder, ratchets, promotion loop
-      pillars-codebase-and-static.md           Pillars 1 & 2 deep guide
-      pillars-testing-and-formal.md            Pillars 3 & 4 deep guide
-      pillars-runtime-feedback-judgment.md     Pillars 5, 6 & 7 deep guide
-      ecosystem-matrix.md                      cross-language tooling & surface applicability matrix
-      init-playbook.md                         end-to-end init procedure
-      maintenance-playbook.md                  end-to-end maintenance procedure
-    templates/
-      feature-map.md                           user-facing Feature Map template
-      agents-snippet.md                        minimal, non-duplicative AGENTS.md template
-      ready-gate.sh                            unified local/CI gate template
-      ratchet-check.py                         shrink-only baseline ratchet template
-      state.schema.md                          .good-engineering/ state format reference
+    scripts/scanner.py                         entry point for the scanner and state manager
+    scripts/goodeng/                           scanner package, layered cli > state, render > detect >
+                                               controls > stack, hygiene > fsutil > catalog
+    references/                                principles, pillar guides, ecosystem matrix, playbooks
+    templates/                                 feature map, AGENTS.md snippet, ready gate, ratchet, state schema
   tests/
-    test_scanner.py                            unittest suite for scanner.py
+    integration/                               the scanner driven as a subprocess on fixture repositories
+    goldens/                                   captured Markdown output the golden tests compare against
+    property/                                  Hypothesis properties for the ratchet, merging and parsing
+    contract/                                  checks that SKILL.md, README and the schema match the code
+    lint/                                      fixtures for the custom stdlib-only rule
+  scripts/ready.sh                             the one gate; CI runs the same script
+  scripts/lint/stdlib_only.py                  custom rule: skill/ imports only the Python 3.8 standard library
+  docs/feature-map.md                          the scanner's subcommands and the test that proves each
+  .good-engineering/                           this repository's own state, history and report
 ```
 
-There is nothing to build. Run the test suite with:
+The skill itself has nothing to build. Development tools are pinned in `uv.lock`:
 
 ```sh
-python3 -m unittest discover -s tests -v
+uv sync
+sh scripts/ready.sh
 ```
 
 ## License
